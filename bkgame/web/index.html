@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BKGame · 心渊梦境 存档移植</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="mark">
+      <span class="mark-glyph" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>
+        </svg>
+      </span>
+      BKGame
+      <span class="ver" id="ver">v1.0.0</span>
+    </div>
+
+    <h1>把手机里的<span class="hl">心渊梦境</span><br>搬进电脑。</h1>
+    <p class="lede">手机和电脑的存档其实是同一种文件，只是后缀名不一样。这里把它从备份里挑出来，检查一遍，放到电脑版认识的位置。</p>
+
+    <ol class="steps">
+      <li><span class="n">01</span>拖入手机备份</li>
+      <li><span class="n">02</span>核对要装的存档</li>
+      <li><span class="n">03</span>写入电脑存档</li>
+    </ol>
+
+    <div class="meta">
+      <div class="meta-row">
+        <span>存档目录</span>
+        <code id="targetPath">读取中</code>
+      </div>
+      <div class="meta-row">
+        <span>运行环境</span>
+        <code id="platform">—</code>
+      </div>
+    </div>
+
+    <button class="ghost" id="revealBtn" type="button" disabled>打开存档目录</button>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-head">
+      <span class="eyebrow">文件</span>
+      <span class="hint">zip 压缩包 · .bak / .ab 备份 · 解压后的文件夹</span>
+    </div>
+
+    <label class="drop" id="drop" for="fileInput">
+      <input type="file" id="fileInput" accept=".zip,.bak,.ab" hidden>
+      <svg class="drop-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+        <path d="M16 22V7"/><path d="m10.5 12.5 5.5-5.5 5.5 5.5"/>
+        <path d="M5 20.5v4A2.5 2.5 0 0 0 7.5 27h17a2.5 2.5 0 0 0 2.5-2.5v-4"/>
+      </svg>
+      <span class="drop-body">
+        <span class="drop-title" id="dropTitle">把备份文件拖到这里</span>
+        <span class="drop-sub" id="dropSub">或者点击选择文件 · 压缩包不用解压，里面的大文件会自动跳过</span>
+      </span>
+    </label>
+
+    <div class="panel is-loading" id="panel" hidden>
+      <div class="panel-head">
+        <h2>要写入的存档</h2>
+        <span class="tag" id="slotCount">0</span>
+      </div>
+      <ul class="slots" id="slots"></ul>
+      <div class="skeleton" id="skeleton" hidden>
+        <div class="sk-row"><span class="sk sk-a"></span><span class="sk sk-b"></span><span class="sk sk-c"></span></div>
+        <div class="sk-row"><span class="sk sk-a"></span><span class="sk sk-b"></span><span class="sk sk-c"></span></div>
+        <div class="sk-row"><span class="sk sk-a"></span><span class="sk sk-b"></span><span class="sk sk-c"></span></div>
+      </div>
+      <p class="notes" id="notes"></p>
+      <div class="actions">
+        <label class="switch">
+          <input type="checkbox" id="dryRun">
+          <span class="track" aria-hidden="true"><span class="knob"></span></span>
+          <span class="switch-label">演练模式<span class="switch-hint">只看会做什么，不写文件</span></span>
+        </label>
+        <button class="primary" id="installBtn" type="button">写入电脑存档</button>
+      </div>
+    </div>
+
+    <div class="panel result" id="result" hidden></div>
+
+    <p class="error" id="error" hidden></p>
+  </section>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
