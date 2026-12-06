@@ -31,6 +31,40 @@
 
 备份文件不用解压，压缩包多大都吃得下（1 GB 以上也只要几秒）。
 
+### 小米手机：备份那一步长什么样
+
+以下为小米演示（HyperOS 手机）。别的品牌菜单不一样，但你要找的是同一件东西：
+应用数据 →《心渊梦境》→ 备份成一个文件。
+
+<p align="center">
+  <img src="docs/xiaomi/1-settings.jpg" width="170" alt="设置里搜备份">
+  <img src="docs/xiaomi/2-backup-home.jpg" width="170" alt="备份与恢复">
+  <img src="docs/xiaomi/3-app-data.jpg" width="170" alt="手机备份恢复">
+</p>
+<p align="center">
+  <sub>① 设置里搜「备份」　② 进「备份与恢复」，点「手机备份恢复」　③ 切到「备份」，点「第三方应用程序和应用数据」</sub>
+</p>
+
+<p align="center">
+  <img src="docs/xiaomi/4-pick-game.jpg" width="170" alt="勾选心渊梦境">
+  <img src="docs/xiaomi/5-done.jpg" width="170" alt="备份完成">
+  <img src="docs/xiaomi/6-jump.jpg" width="170" alt="跳到 AllBackup">
+</p>
+<p align="center">
+  <sub>④ 展开「第三方应用程序和应用数据」，只勾《心渊梦境》（1.36 GB）　⑤ 点「立即备份」，等它到 100%　⑥ 用文件管理器的「跳转」直接去 AllBackup</sub>
+</p>
+
+<p align="center">
+  <img src="docs/xiaomi/7-allbackup.jpg" width="170" alt="备份得到的 zip">
+</p>
+<p align="center">
+  <sub>⑦ 备份就长这样：<code>MIUI/backup/AllBackup/20261206_140611.zip</code>，1.13 GB。传到电脑，拖进界面。</sub>
+</p>
+
+第 ③ 张截图底下那行小字就是路径：**备份文件路径 MIUI > backup > AllBackup**。
+找不着就照第 ⑥ 张，在文件管理器里手动输入
+`/storage/emulated/0/MIUI/backup/AllBackup/`。
+
 界面打不开、或者 8765 端口被别的软件占了，换个端口再来：
 `python main.py --ui --port 8790`。它只在本机跑，关掉那个黑窗口就结束。
 
@@ -65,7 +99,7 @@
 不会。要覆盖之前，原来那份会先被复制到：
 
 ```
-%LOCALAPPDATA%\Afterimage\Saved\SaveGames\Bakup\bkgame_20261205_225838\
+%LOCALAPPDATA%\Afterimage\Saved\SaveGames\Bakup\
 ```
 
 想反悔，把里面的 `.aisav` 复制回上一层就行。游戏自己也会在 `Bakup\<日期>\` 里留一份。
@@ -145,6 +179,7 @@ BKGame/
 │   ├── web/             界面的三个文件（html / css / js，无构建）
 │   └── errors.py        报错类型
 ├── tests/               28 个自动化测试
+├── docs/xiaomi/         上面那七张小米截图（README 用，480px 宽）
 └── README.md
 ```
 
@@ -158,12 +193,14 @@ python -m unittest discover -s tests -t . -v
 ```
 
 * 只用 Python 标准库，Python 3.9+ 即可，不需要 `pip install` 任何东西。
-* 测试自己造备份文件，不依赖真实手机数据。
+* 测试自己造备份文件，不依赖真实手机数据；每个用例用系统临时目录，跑完即删，不会在仓库里留垃圾。
+* 程序不会生成 `__pycache__`（入口里关了字节码缓存），跑测试时想保持干净可以加
+  `set PYTHONDONTWRITEBYTECODE=1`。
 * 界面是纯静态文件，改完 `web/app.css` 刷新浏览器就生效。
 
 ---
 
-## 附录：它到底做了什么（给好奇的人）
+## 附录：它到底做了什么
 
 不看也不影响使用。
 

@@ -105,7 +105,38 @@ def run(args: argparse.Namespace) -> int:
     return 0
 
 
+def interactive() -> int:
+    """不带参数双击运行时的菜单。文本全在这里，bat 里只留 ASCII。"""
+    print("")
+    print("  心渊梦境 手机存档 -> 电脑存档")
+    print("")
+    print("  [1] 打开界面（浏览器里拖入备份，推荐）")
+    print("  [2] 命令行转换")
+    print("  [q] 退出")
+    print("")
+    try:
+        choice = input("  选 1 / 2 / q，直接回车 = 1：").strip().lower() or "1"
+    except (EOFError, KeyboardInterrupt):
+        return 0
+    if choice in ("q", "3", "exit"):
+        return 0
+    if choice == "2":
+        try:
+            src = input("  备份路径（把文件拖进这个窗口就会填上）：").strip().strip('"')
+        except (EOFError, KeyboardInterrupt):
+            return 0
+        if not src:
+            print("  没有给路径，退出。", file=sys.stderr)
+            return 2
+        return main([src])
+    return main(["--ui"])
+
+
 def main(argv: list[str] | None = None) -> int:
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        return interactive()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

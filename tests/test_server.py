@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-import io
 import json
+import os
 import shutil
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.error
@@ -19,8 +20,6 @@ sys.path.insert(0, str(ROOT))
 
 from bkgame.server import Handler  # noqa: E402
 
-TEMP = ROOT.parent / "temp" / "tests"
-
 SLOT_HEADER = bytes.fromhex("230ec008000019006f0000000000000032000000")
 SLOT = SLOT_HEADER + "prop_status_last_run_time".encode("utf-16-le") + b"\x00" * 64 + b"payload" * 40
 
@@ -28,6 +27,9 @@ SLOT = SLOT_HEADER + "prop_status_last_run_time".encode("utf-16-le") + b"\x00" *
 class TestWebAPI(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
+        # 整套测试自己的临时目录，跑完就删，不在工作区留东西
+        cls.tmp = Path(tempfile.mkdtemp(prefix="bkgame-test-"))
+        os.environ["BKGAME_TEMP"] = str(cls.tmp)
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         cls.port = cls.httpd.server_address[1]
         cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
@@ -37,6 +39,8 @@ class TestWebAPI(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.httpd.shutdown()
         cls.httpd.server_close()
+        os.environ.pop("BKGAME_TEMP", None)
+        shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def url(self, path: str) -> str:
         return f"http://127.0.0.1:{self.port}{path}"
@@ -82,8 +86,7 @@ class TestWebAPI(unittest.TestCase):
         self.assertEqual(status, 404)
 
     def test_inspect_and_install_dry_run(self) -> None:
-        TEMP.mkdir(parents=True, exist_ok=True)
-        src = TEMP / "ui-upload.zip"
+        src = self.tmp / "ui-upload.zip"
         with zipfile.ZipFile(src, "w") as zf:
             zf.writestr("x/UE4Game/Afterimage/Afterimage/Saved/SaveGames/GameSave1.ssav", SLOT)
         payload = src.read_bytes()

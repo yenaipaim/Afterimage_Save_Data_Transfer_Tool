@@ -8,6 +8,8 @@
 import sys
 from pathlib import Path
 
+# 不生成 __pycache__：程序很小，缓存没意义，留一堆字节码文件反而脏
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bkgame.cli import main  # noqa: E402

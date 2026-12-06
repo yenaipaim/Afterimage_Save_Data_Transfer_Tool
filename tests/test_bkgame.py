@@ -1,4 +1,4 @@
-"""BKGame 的单元测试。全部临时文件写在仓库根的 temp/ 下。"""
+"""BKGame 的单元测试。每个用例用系统临时目录，跑完即删，不脏工作区。"""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import os
 import shutil
 import sys
 import tarfile
+import tempfile
 import unittest
 import zipfile
 import zlib
@@ -15,8 +16,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-
-TEMP = ROOT.parent / "temp" / "tests"
 
 from bkgame.containers import Found, collect, wants_save          # noqa: E402
 from bkgame.errors import BadSaveFile, GameRunning, UnsupportedSource  # noqa: E402
@@ -68,11 +67,7 @@ def make_miui_bak(payload: dict[str, bytes], compress: bool = False) -> bytes:
 
 class TempDirCase(unittest.TestCase):
     def setUp(self) -> None:
-        TEMP.mkdir(parents=True, exist_ok=True)
-        self.work = TEMP / f"{self.__class__.__name__}_{self._testMethodName}"
-        if self.work.exists():
-            shutil.rmtree(self.work)
-        self.work.mkdir(parents=True)
+        self.work = Path(tempfile.mkdtemp(prefix="bkgame-"))
 
     def tearDown(self) -> None:
         if self.work.exists():
