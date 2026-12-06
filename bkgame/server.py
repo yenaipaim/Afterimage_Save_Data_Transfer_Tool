@@ -37,9 +37,20 @@ _LOCK = threading.Lock()
 
 
 def temp_root() -> Path:
-    """所有临时文件都放在项目根的 temp/ 下（BKGame 的上一级）。"""
+    """临时文件放项目根的 temp/ 下（BKGame 的上一级）。
+
+    打包成 exe 后 __file__ 指向 PyInstaller 的临时解包目录，写在那里会被清掉，
+    所以冻结态一律落到系统临时目录下的 bkgame/。
+    """
     env = os.environ.get("BKGAME_TEMP")
-    root = Path(env) if env else Path(__file__).resolve().parents[2] / "temp"
+    if env:
+        root = Path(env)
+    elif getattr(sys, "frozen", False):
+        import tempfile
+
+        root = Path(tempfile.gettempdir()) / "bkgame"
+    else:
+        root = Path(__file__).resolve().parents[2] / "temp"
     root.mkdir(parents=True, exist_ok=True)
     return root
 

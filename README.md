@@ -24,8 +24,8 @@
 
 1. **在手机上备份一次游戏数据**。用手机自带的「备份」功能（设置里搜「备份」就能找到），
    只勾《心渊梦境》，备份到手机存储里。得到的是一个 zip。
-2. **把 zip 弄到电脑上**（数据线、微信文件传输、网盘都行），双击 `run.bat`，
-   选 `1` 打开界面。
+2. **把 zip 弄到电脑上**（数据线、微信文件传输、网盘都行），双击 `run.bat`
+   （文件夹里有 `BKGame.exe` 就直接双击它，不用装 Python），选 `1` 打开界面。
 3. **把 zip 拖进虚线框**，看一眼列出的存档，点「写入电脑存档」。
    启动游戏 →「开始游戏」，槽位上应该能看到你手机的时长和等级。
 
@@ -68,6 +68,18 @@
 界面打不开、或者 8765 端口被别的软件占了，换个端口再来：
 `python main.py --ui --port 8790`。它只在本机跑，关掉那个黑窗口就结束。
 
+### 不想装 Python
+
+`dist\BKGame.exe` 是打包好的单文件版（约 6 MB），双击就用，不装 Python、不装任何运行库。
+把它复制到 `run.bat` 旁边，`run.bat` 会优先用它；也可以单独双击 exe，行为完全一样。
+
+想自己重新打一个：
+
+```bat
+python -m pip install pyinstaller
+build.bat
+```
+
 ---
 
 ## 能认哪些文件
@@ -81,12 +93,17 @@
 | 游戏本体安装包（apk） | 用不上，但放在备份里不影响，会被跳过 |
 
 判定标准很简单：**只要里面有 `.../Saved/SaveGames/*.ssav`，就能装。**
-不管你是小米、华为、vivo、OPPO 还是三星，只要备份工具把应用数据打成了上面这些形状之一。
+
+实测过的是小米 HyperOS 的备份（zip 整包和它里面的 `.bak` 都试过）。别的品牌没机器试，
+所以不打包票：华为、vivo、OPPO、三星的备份结构各不相同，解出来如果也是上面这些形状就能用；
+认不出来就把备份格式（或者界面上的报错）发我，我按品牌补。
 
 ---
 
-## 写入前请做两件事
+## 写入前请做三件事
 
+0. **先自己备份一份。** 把整个 `%LOCALAPPDATA%\Afterimage\Saved\SaveGames\` 复制到别处，
+   这一份才叫保险（见上面[免责声明](#免责声明)）。
 1. **退出游戏。** 游戏在跑的时候它会把内存里的存档写回去，把你刚装的覆盖掉。
    程序检测到游戏在运行会直接拒绝写入。
 2. **关掉 Steam 云存档。** 否则 Steam 可能把你几天前的云端旧档同步回来，
@@ -158,9 +175,10 @@ python main.py 备份.zip --dry-run  :: 演练，一个字节都不写
 
 默认往哪写：
 
-* Windows：`%LOCALAPPDATA%\Afterimage\Saved\SaveGames`
-* macOS：`~/Library/Application Support/Afterimage/Saved/SaveGames`
+* Windows：`%LOCALAPPDATA%\Afterimage\Saved\SaveGames`（实测）
 * Linux（Proton）：`~/.steam/steam/steamapps/compatdata/1701520/pfx/drive_c/users/steamuser/AppData/Local/Afterimage/Saved/SaveGames`
+  （按默认 Steam 库推的，没在 Linux 上实测；库不在默认位置就用 `--target` 指定）
+* macOS：游戏没有 Mac 版，这里只是按引擎默认位置留了个兜底，实际用不上
 
 ---
 
@@ -169,7 +187,9 @@ python main.py 备份.zip --dry-run  :: 演练，一个字节都不写
 ```
 BKGame/
 ├── main.py              入口
-├── run.bat              双击运行（1 界面 / 2 命令行）
+├── run.bat              双击运行（1 界面 / 2 命令行；有 exe 就先用 exe）
+├── build.bat            用 PyInstaller 打一个 BKGame.exe
+├── dist/BKGame.exe      打好的单文件版（不进仓库，发给别人用这个）
 ├── bkgame/
 │   ├── containers.py    打开 zip / 文件夹 / .bak，把里面的文件一个个递出来
 │   ├── savefiles.py     判断哪个是存档、该叫什么名字
@@ -179,7 +199,8 @@ BKGame/
 │   ├── web/             界面的三个文件（html / css / js，无构建）
 │   └── errors.py        报错类型
 ├── tests/               28 个自动化测试
-├── docs/xiaomi/         上面那七张小米截图（README 用，480px 宽）
+├── docs/xiaomi/         上面那七张小米截图（README 用，480px 宽，私人信息已打码）
+├── LICENSE              MIT
 └── README.md
 ```
 
@@ -197,6 +218,7 @@ python -m unittest discover -s tests -t . -v
 * 程序不会生成 `__pycache__`（入口里关了字节码缓存），跑测试时想保持干净可以加
   `set PYTHONDONTWRITEBYTECODE=1`。
 * 界面是纯静态文件，改完 `web/app.css` 刷新浏览器就生效。
+* 改完想重新打包：`build.bat`（PyInstaller 单文件模式，产物在 `dist\BKGame.exe`）。
 
 ---
 
@@ -214,4 +236,29 @@ python -m unittest discover -s tests -t . -v
 * 每个文件写之前先写临时文件再改名，写完再读回来比对，避免半截文件。
 * 写入前检测 `Afterimage` 进程；检测到就拒绝，因为游戏退出时会把内存里的存档回写。
 
-版本 1.0.0 · 2026-12-05
+## 免责声明
+
+**用之前，先自己动手备份一次。** 别的都可以省，这一步别省。
+
+* **先备份再动手。** 把 `%LOCALAPPDATA%\Afterimage\Saved\SaveGames\` 整个文件夹复制一份到别处
+  （另一个盘、U 盘、网盘都行）。程序覆盖前也会自动留一份 `Bakup\bkgame_<时间戳>\`，
+  但那是本程序的实现细节，不是你的保险——别把它当备份。
+* **出意外概不负责。** 存档损坏、进度丢失、装错槽位、覆盖掉旧档、回滚失败、Steam 云存档把新旧互顶、
+  游戏更新后读不出来、存档来源本身有问题导致被平台处理……凡在使用本程序过程中
+  （包括但不限于：解析、校验、改名、写入、覆盖、回退）产生的任何直接或间接后果，作者不承担任何责任。
+* **备份文件里有什么，你自己得清楚。** 手机备份包含游戏数据，也可能带上账号相关信息。
+  发给别人、传到公开网盘、贴到论坛之前，请自己判断该不该发。
+* **别拿它处理不属于你的存档。** 用别人的存档覆盖自己的，或者往别人机器上装，后果自负。
+* **它只搬文件。** 不改游戏本体、不绕过任何校验、不提供任何游戏内容；
+  装进去之后能不能读档，最终由游戏自己决定。
+* 本项目按 MIT 许可「按现状」提供，不含任何明示或暗示的担保，详见 [LICENSE](LICENSE)。
+
+第一次用，建议先拿一份**不要的**存档走一遍流程，确认没问题再动自己真正在玩的那份。
+
+---
+
+## 许可
+
+MIT。（见 [LICENSE](LICENSE)）。
+
+版本 1.0.0 · 2026-12-06
